@@ -1,5 +1,5 @@
 <script setup>
-import { inject, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { inject, onMounted, onBeforeUnmount, ref } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 
 const props = defineProps({
@@ -25,13 +25,11 @@ const modal = ref(null);
 
 const closeModalWithFocus = async () => {
   closeModal();
-  console.log('activeElement in closeModalWithFocus:', props.activeElement);
+  // console.log('activeElement in closeModalWithFocus:', props.activeElement);
   const modalFocus = document.getElementById(props.activeElement);
   if (modalFocus) {
     modalFocus.focus();
   }
-
-  // props.activeElement = null;
 };
 
 onMounted(() => {
@@ -67,12 +65,6 @@ onClickOutside(modal, () => {
   closeModalWithFocus();
 });
 
-watch(
-  () => props.activeElement,
-  (newVal) => {
-    props.activeElement = newVal;
-  },
-);
 </script>
 
 <template>

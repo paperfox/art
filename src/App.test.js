@@ -28,19 +28,41 @@ describe('Modal', () => {
     expect(wrapper.find('.modal').isVisible()).toBe(false);
   });
 
-  test('Click modal button on art tab displays art details', async () => {
-    const wrapper = mount(App);
+  test('Artwork button is wired to the native dialog and loads its details', async () => {
+    const wrapper = mount(App, {
+      attachTo: document.body,
+    });
+    const dialog = wrapper.find('#my-dialog');
+    const openButton = wrapper.find('#btn-dialog-HelloGreenDog');
 
-    await wrapper.find('[data-open="modalGiantPanda"]').trigger('click');
-    expect(wrapper.find('.modal').isVisible()).toBe(true);
+    expect(dialog.element.tagName).toBe('DIALOG');
+    expect(openButton.attributes('command')).toBe('show-modal');
+    expect(openButton.attributes('commandfor')).toBe('my-dialog');
+
+    await openButton.trigger('click');
+
+    expect(document.body.classList.contains('modal-open')).toBe(true);
+    expect(wrapper.find('.modal-title').text()).toBe('Hello, Green Dog');
+    wrapper.unmount();
   });
 
-  test('Close modal shows on art tab list view', async () => {
-    const wrapper = mount(App);
+  test('Close button uses the native dialog close command and clears modal state', async () => {
+    const wrapper = mount(App, {
+      attachTo: document.body,
+    });
+    const openButton = wrapper.find('#btn-dialog-HelloGreenDog');
 
-    await wrapper.find('[data-open="modalGiantPanda"]').trigger('click');
-    await wrapper.find('.close-modal').trigger('click');
-    expect(wrapper.find('.modal').isVisible()).toBe(false);
+    await openButton.trigger('click');
+    expect(document.body.classList.contains('modal-open')).toBe(true);
+
+    const closeButton = wrapper.find('.close-modal');
+    expect(closeButton.attributes('command')).toBe('close');
+    expect(closeButton.attributes('commandfor')).toBe('my-dialog');
+
+    await closeButton.trigger('click');
+
+    expect(document.body.classList.contains('modal-open')).toBe(false);
+    wrapper.unmount();
   });
 });
 
@@ -58,7 +80,7 @@ describe('Tab', () => {
 
     const artworkDiv = wrapper.find('#artTab');
     const images = artworkDiv.findAll('img[src$=".webp"]');
-    expect(images).toHaveLength(57);
+    expect(images).toHaveLength(33);
   });
 
   test('Artwork tab - filter shows subset of artwork and only 1 filter is applied at a time', async () => {
@@ -66,16 +88,16 @@ describe('Tab', () => {
 
     wrapper.find('summary').trigger('click');
 
-    const digitalButton = wrapper
+    const printmakingButton = wrapper
       .findAll('input')
-      .filter((input) => input.attributes('aria-label') === 'Digital')
+      .filter((input) => input.attributes('aria-label') === 'Printmaking')
       .at(0);
-    await digitalButton.trigger('click');
+    await printmakingButton.trigger('click');
 
     let artworkDiv = wrapper.find('#artTab');
     let images = artworkDiv.findAll('img[src$=".webp"]');
 
-    expect(images).toHaveLength(2);
+    expect(images).toHaveLength(6);
 
     const watercolorButton = wrapper
       .findAll('input')
@@ -85,7 +107,7 @@ describe('Tab', () => {
 
     artworkDiv = wrapper.find('#artTab');
     images = artworkDiv.findAll('img[src$=".webp"]');
-    expect(images).toHaveLength(41);
+    expect(images).toHaveLength(27);
   });
 
   test('Events tab is not selected', () => {
