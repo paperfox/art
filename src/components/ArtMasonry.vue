@@ -40,14 +40,16 @@ const initializeMasonry = () => {
     masonryInstance.destroy();
   }
 
-  // Initialize Masonry after images load
-  imagesLoaded(grid, function () {
-    masonryInstance = new Masonry(grid, {
-      itemSelector: '.grid-item',
-      columnWidth: '.grid-sizer',
-      percentPosition: true,
-      gutter: 0,
-    });
+  const instance = new Masonry(grid, {
+    itemSelector: '.grid-item',
+    columnWidth: '.grid-sizer',
+    percentPosition: true,
+    gutter: 0,
+  });
+  masonryInstance = instance;
+
+  imagesLoaded(grid).on('progress', () => {
+    if (instance === masonryInstance) instance.layout();
   });
 };
 
@@ -87,7 +89,7 @@ const activeElementId = computed(() => {
 <template>
   <ul class="grid" aria-live="polite">
     <li class="grid-sizer" aria-hidden="true"></li>
-    <li v-for="image of images" :key="image.title" class="grid-item">
+    <li v-for="(image, index) of images" :key="image.title" class="grid-item">
       <button
         command="show-modal"
         commandfor="my-dialog"
@@ -98,10 +100,10 @@ const activeElementId = computed(() => {
         "
       >
         <img
+          :loading="index < 6 ? 'eager' : 'lazy'"
+          :fetchpriority="index < 3 ? 'high' : 'auto'"
           :src="`./art/${image.link}`"
           :alt="`${image.title}: ${image.desc}`"
-          :loading="image.lazy ? 'lazy' : 'eager'"
-          :fetchpriority="image.lazy ? 'low' : 'high'"
         />
       </button>
     </li>

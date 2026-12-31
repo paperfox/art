@@ -158,11 +158,11 @@ button.toggle {
       background-size: 100%;
       background-position: center;
       background-repeat: no-repeat;
-      background-image: url('../close.svg');
+      background-image: url('/close.svg');
     }
 
     &.closed .toggle-icon {
-      background-image: url('../menu.svg');
+      background-image: url('/menu.svg');
     }
 
     @media (prefers-color-scheme: dark) {
